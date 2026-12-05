@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3Loka'S Digital Studio - Digital Services</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Soft Elevated Card Shadow matching clean white UI */
+    .service-card-shadow {
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    }
+
+    .service-card-shadow:hover {
+      box-shadow: 0 10px 25px -4px rgba(15, 23, 42, 0.09), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
+    }
+
+    .sub-grid-shadow {
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    /* Smooth Accordion Transition */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .accordion-content.open {
+      grid-template-rows: 1fr;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    /* Modal Backdrop Animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-modal {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased flex flex-col items-center">
+
+  <!-- MAIN APP CONTAINER (Mobile-First Digital Card Width) -->
+  <div id="app" class="w-full max-w-md min-h-screen bg-[#f8fafc] sm:my-6 sm:min-h-[calc(100vh-3rem)] sm:rounded-[2rem] sm:border sm:border-slate-200/80 sm:shadow-xl flex flex-col relative overflow-hidden">
+    
+    <!-- TOP BRAND HEADER CARD -->
+    <header class="bg-white px-6 pt-8 pb-6 rounded-b-[2rem] service-card-shadow border-b border-slate-100 relative z-10 text-center">
+      <!-- Brand Logo -->
+      <div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 p-0.5 shadow-md mb-3.5 flex items-center justify-center overflow-hidden">
+        <div id="brand-logo-wrapper" class="w-full h-full bg-white rounded-[14px] flex items-center justify-center overflow-hidden">
+          <!-- Default SVG / Image rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Brand Name & Tagline -->
+      <h1 id="brand-name-display" class="text-xl font-extrabold text-slate-900 tracking-tight">
+        3Loka'S Digital Studio
+      </h1>
+      <p id="brand-tagline-display" class="text-xs font-medium text-slate-500 mt-1">
+        Fast & Trusted Online Citizen & Digital Services
+      </p>
+
+      <!-- Quick Contact Pill -->
+      <div class="mt-4 inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 border border-emerald-200/70 px-3.5 py-1.5 rounded-full text-xs font-semibold">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>Online Services Available • Instant Support</span>
+      </div>
+    </header>
+
+    <!-- SEARCH BAR -->
+    <div class="px-4 pt-5 pb-2">
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input 
+          type="text" 
+          id="service-search" 
+          placeholder="Search PAN, PF, Voter ID, GST..." 
+          oninput="renderServices()"
+          class="w-full bg-white pl-10 pr-4 py-3 rounded-2xl text-sm text-slate-700 placeholder-slate-400 border border-slate-200/80 service-card-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition"
+        />
+      </div>
+    </div>
+
+    <!-- MAIN SERVICES LIST (Stacked Vertical Cards with Sub-Grids) -->
+    <main id="services-container" class="flex-1 px-4 py-3 space-y-3.5 pb-12">
+      <!-- Dynamic Service Cards Rendered Here -->
+    </main>
+
+    <!-- FOOTER (Clean, No Public Admin Button) -->
+    <footer class="px-6 py-5 text-center border-t border-slate-200/60 bg-white/60 mt-auto">
+      <p class="text-xs font-semibold text-slate-600" id="footer-brand-name">3Loka'S Digital Studio</p>
+      <p class="text-[11px] text-slate-400 mt-0.5">Select any service above to apply via WhatsApp</p>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CUSTOMER APPLY MODAL (Captures Name & Phone before WhatsApp Redirect) -->
+  <!-- ===================================================================== -->
+  <div id="apply-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-slate-100 animate-modal">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <span id="modal-category-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-600 mb-1">
+            Category
+          </span>
+          <h3 id="modal-subservice-title" class="text-lg font-extrabold text-slate-900 leading-snug">
+            Service Name
+          </h3>
+        </div>
+        <button onclick="closeApplyModal()" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-500 mb-4">
+        Enter your details below to send your application request directly on WhatsApp.
+      </p>
+
+      <form id="customer-apply-form" onsubmit="submitWhatsAppOrder(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Your Full Name <span class="text-rose-500">*</span></label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input 
+              type="text" 
+              id="customer-name" 
+              required 
+              placeholder="Enter your name"
+              class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number <span class="text-rose-500">*</span></label>
+          <div class="relative">
+            <i data-lucide="phone" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input 
+              type="tel" 
+              id="customer-phone" 
+              required 
+              pattern="[0-9]{10}"
+              maxlength="10"
+              placeholder="10-digit mobile number"
+              class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+            />
+          </div>
+        </div>
+
+        <button 
+          type="submit"
+          class="w-full mt-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold py-3 px-4 rounded-xl shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>Apply & Continue to WhatsApp</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- HIDDEN ADMIN PANEL (Accessible ONLY via /admin or #/admin URL)        -->
+  <!-- ===================================================================== -->
+  <div id="admin-overlay" class="fixed inset-0 z-50 hidden bg-slate-100 overflow-y-auto">
+    <!-- PIN LOCK SCREEN -->
+    <div id="admin-pin-screen" class="min-h-screen flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-xs rounded-3xl p-6 shadow-xl border border-slate-200 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="shield-lock" class="w-7 h-7"></i>
+        </div>
+        <h2 class="text-lg font-extrabold text-slate-900">Admin Access</h2>
+        <p class="text-xs text-slate-500 mt-1 mb-5">Enter your 4-digit Admin PIN to manage services</p>
+        
+        <form onsubmit="verifyAdminPin(event)" class="space-y-3">
+          <input 
+            type="password" 
+            id="admin-pin-input" 
+            maxlength="6"
+            placeholder="••••" 
+            required
+            class="w-full text-center tracking-[0.5em] text-xl font-bold py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500"
+          />
+          <p id="pin-error-msg" class="text-xs text-rose-500 font-semibold hidden">Incorrect PIN. Try again.</p>
+          <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition cursor-pointer">
+            Unlock Admin Panel
+          </button>
+        </form>
+
+        <button onclick="exitAdminMode()" class="mt-4 text-xs font-semibold text-slate-400 hover:text-slate-600">
+          ← Back to Website
+        </button>
+      </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD CONTENT -->
+    <div id="admin-dashboard" class="hidden max-w-xl mx-auto p-4 pb-20 space-y-6">
+      <!-- Admin Header -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between sticky top-2 z-20">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900">Service Manager</h2>
+            <p class="text-[11px] text-slate-500">Add or remove categories & sub-grids</p>
+          </div>
+        </div>
+        <button onclick="exitAdminMode()" class="bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl hover:bg-slate-800 transition cursor-pointer">
+          View Live Site
+        </button>
+      </div>
+
+      <!-- 1. BRAND & WHATSAPP SETTINGS -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3.5">
+        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+          <i data-lucide="store" class="w-4 h-4 text-indigo-600"></i>
+          <span>Brand & WhatsApp Details</span>
+        </h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Brand Name</label>
+            <input type="text" id="admin-brand-name" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">WhatsApp Number (with 91)</label>
+            <input type="text" id="admin-whatsapp" placeholder="919876543210" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Tagline</label>
+          <input type="text" id="admin-tagline" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Logo Image URL or Path</label>
+            <input type="text" id="admin-logo-url" placeholder="./logo.png or https://..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Admin PIN</label>
+            <input type="text" id="admin-new-pin" maxlength="6" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+
+        <button onclick="saveBrandSettings()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 rounded-xl transition cursor-pointer">
+          Save Brand Settings
+        </button>
+      </section>
+
+      <!-- 2. ADD NEW MAIN SERVICE CATEGORY -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3.5">
+        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+          <i data-lucide="folder-plus" class="w-4 h-4 text-emerald-600"></i>
+          <span>Add Main Service Category</span>
+        </h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Service Title</label>
+            <input type="text" id="new-cat-title" placeholder="e.g., PAN Card Services" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Short Subtitle</label>
+            <input type="text" id="new-cat-subtitle" placeholder="e.g., New, Correction & Reprint" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Badge Color</label>
+            <select id="new-cat-color" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="blue">Blue</option>
+              <option value="emerald">Emerald Green</option>
+              <option value="indigo">Indigo</option>
+              <option value="amber">Amber Orange</option>
+              <option value="rose">Rose Red</option>
+              <option value="purple">Purple</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Icon</label>
+            <select id="new-cat-icon" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="credit-card">ID / PAN Card</option>
+              <option value="briefcase">PF / Office</option>
+              <option value="file-text">Document / Certificate</option>
+              <option value="landmark">Bank / Govt</option>
+              <option value="globe">Online / Web</option>
+              <option value="shield-check">Insurance / Verification</option>
+            </select>
+          </div>
+        </div>
+
+        <button onclick="addMainCategory()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-xl transition cursor-pointer">
+          + Add Main Service
+        </button>
+      </section>
+
+      <!-- 3. MANAGE EXISTING SERVICES & SUB-GRIDS -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-sm font-extrabold text-slate-900">Manage Services & Sub-Grids</h3>
+          <button onclick="resetToDefaultData()" class="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer">
+            Reset Default
+          </button>
+        </div>
+        <div id="admin-services-list" class="space-y-3">
+          <!-- Admin Category & Sub-Service Editor Cards Rendered Here -->
+        </div>
+      </section>
+
+      <!-- 4. EXPORT CONFIG FOR GITHUB PERMANENT UPDATE -->
+      <section class="bg-slate-900 text-white rounded-2xl p-5 space-y-2.5">
+        <h3 class="text-sm font-bold flex items-center gap-2">
+          <i data-lucide="code" class="w-4 h-4 text-cyan-400"></i>
+          <span>Want Changes Permanent for All Visitors?</span>
+        </h3>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Changes in the Admin Panel save immediately in this browser. To make them live for everyone on Cloudflare Pages, copy the updated config below and replace <code>DEFAULT_CONFIG</code> in your GitHub <code>index.html</code>.
+        </p>
+        <button onclick="copyConfigToClipboard()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs px-4 py-2 rounded-xl transition cursor-pointer">
+          Copy Updated Config Code
+        </button>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT CONFIGURATION & LOGIC                                      -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * ====================================================================
+     * EDIT YOUR BRAND NAME, LOGO, WHATSAPP NUMBER & DEFAULT SERVICES HERE
+     * ====================================================================
+     * Tip: Upload your logo image to GitHub (e.g., "logo.png") and set:
+     * logoUrl: "./logo.png"
+     */
+    const DEFAULT_CONFIG = {
+      brandName: "3Loka'S Digital Studio",
+      tagline: "Fast & Trusted Online Citizen & Digital Services",
+      whatsappNumber: "917989227698", // Replace with your 10-digit number prefixed with 91
+      logoUrl: "", // Put "./logo.png" after uploading logo.png to GitHub, or paste an image URL
+      adminPin: "1234",
+      categories: [
+        {
+          id: "cat-pan",
+          title: "PAN Card Services",
+          subtitle: "New PAN, Correction, Reprint & Minor to Major",
+          color: "blue",
+          icon: "credit-card",
+          subServices: [
+            { id: "sub-1", name: "New PAN Card", tag: "e-PAN & Physical" },
+            { id: "sub-2", name: "PAN Reprint", tag: "Lost / Damaged" },
+            { id: "sub-3", name: "PAN Correction", tag: "Name / DOB / Photo" },
+            { id: "sub-4", name: "Minor to Major", tag: "18+ Update" }
+          ]
+        },
+        {
+          id: "cat-pf",
+          title: "PF (EPFO) Services",
+          subtitle: "UAN Activation, KYC Update & PF Withdrawal",
+          color: "emerald",
+          icon: "briefcase",
+          subServices: [
+            { id: "sub-5", name: "UAN Activation", tag: "Instant Active" },
+            { id: "sub-6", name: "KYC Update", tag: "Bank / PAN / Aadhaar" },
+            { id: "sub-7", name: "PF Money Withdraw", tag: "Form 19 / 31" },
+            { id: "sub-8", name: "Date of Exit Update", tag: "Service History" }
+          ]
+        },
+        {
+          id: "cat-citizen",
+          title: "Voter ID & Citizen Services",
+          subtitle: "Voter Card, MSME Udyam, FSSAI & Certificates",
+          color: "indigo",
+          icon: "landmark",
+          subServices: [
+            { id: "sub-9", name: "New Voter ID", tag: "Form 6" },
+            { id: "sub-10", name: "Voter Correction", tag: "Address / Photo" },
+            { id: "sub-11", name: "MSME / Udyam Reg", tag: "Business Certificate" },
+            { id: "sub-12", name: "FSSAI Food License", tag: "Basic / State" }
+          ]
+        }
+      ]
+    };
+
+    const STORAGE_KEY = "digital_service_card_data_v1";
+    let appData = loadAppData();
+    let expandedCategoryId = appData.categories.length > 0 ? appData.categories[0].id : null;
+    let selectedOrder = { categoryTitle: "", subServiceName: "" };
+
+    // Color map for clean Tailwind classes
+    const COLOR_STYLES = {
+      blue:    { bg: "bg-blue-50",    text: "text-blue-600",    border: "border-blue-100",    pill: "bg-blue-600" },
+      emerald: { bg: "bg-emerald-50", text: "text-emerald-600", border: "border-emerald-100", pill: "bg-emerald-600" },
+      indigo:  { bg: "bg-indigo-50",  text: "text-indigo-600",  border: "border-indigo-100",  pill: "bg-indigo-600" },
+      amber:   { bg: "bg-amber-50",   text: "text-amber-600",   border: "border-amber-100",   pill: "bg-amber-600" },
+      rose:    { bg: "bg-rose-50",    text: "text-rose-600",    border: "border-rose-100",    pill: "bg-rose-600" },
+      purple:  { bg: "bg-purple-50",  text: "text-purple-600",  border: "border-purple-100",  pill: "bg-purple-600" }
+    };
+
+    function loadAppData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.error("Storage load error", e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    }
+
+    function saveAppData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      renderHeader();
+      renderServices();
+    }
+
+    // ====================================================================
+    // URL ROUTING FOR HIDDEN /admin PANEL
+    // ====================================================================
+    function checkAdminRoute() {
+      const path = window.location.pathname.toLowerCase();
+      const hash = window.location.hash.toLowerCase();
+      if (path === "/admin" || path.endsWith("/admin") || hash === "#/admin" || hash === "#admin") {
+        openAdminOverlay();
+      }
+    }
+
+    function openAdminOverlay() {
+      document.getElementById("admin-overlay").classList.remove("hidden");
+      document.getElementById("admin-pin-screen").classList.remove("hidden");
+      document.getElementById("admin-dashboard").classList.add("hidden");
+      document.getElementById("admin-pin-input").value = "";
+      document.getElementById("pin-error-msg").classList.add("hidden");
+      lucide.createIcons();
+    }
+
+    function exitAdminMode() {
+      document.getElementById("admin-overlay").classList.add("hidden");
+      if (window.location.pathname.endsWith("/admin")) {
+        window.history.pushState({}, "", "/");
+      } else if (window.location.hash.includes("admin")) {
+        window.history.pushState({}, "", window.location.pathname);
+      }
+    }
+
+    function verifyAdminPin(e) {
+      e.preventDefault();
+      const entered = document.getElementById("admin-pin-input").value.trim();
+      if (entered === appData.adminPin) {
+        document.getElementById("admin-pin-screen").classList.add("hidden");
+        document.getElementById("admin-dashboard").classList.remove("hidden");
+        populateAdminDashboard();
+      } else {
+        document.getElementById("pin-error-msg").classList.remove("hidden");
+      }
+    }
+
+    // ====================================================================
+    // RENDER HEADER & BRAND LOGO
+    // ====================================================================
+    function renderHeader() {
+      document.title = `${appData.brandName} - Digital Services`;
+      document.getElementById("brand-name-display").textContent = appData.brandName;
+      document.getElementById("brand-tagline-display").textContent = appData.tagline;
+      document.getElementById("footer-brand-name").textContent = appData.brandName;
+
+      const logoWrapper = document.getElementById("brand-logo-wrapper");
+      if (appData.logoUrl && appData.logoUrl.trim() !== "") {
+        logoWrapper.innerHTML = `<img src="${appData.logoUrl}" alt="${appData.brandName}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\\'text-2xl font-black text-indigo-600\\'>${appData.brandName.charAt(0)}</span>'" />`;
+      } else {
+        const initials = appData.brandName
+          .split(" ")
+          .slice(0, 2)
+          .map(w => w[0])
+          .join("")
+          .toUpperCase();
+        logoWrapper.innerHTML = `<span class="text-2xl font-black bg-gradient-to-br from-indigo-600 to-cyan-500 bg-clip-text text-transparent">${initials || "DS"}</span>`;
+      }
+    }
+
+    // ====================================================================
+    // RENDER MAIN SERVICE CARDS & EXPANDABLE SUB-GRIDS
+    // ====================================================================
+    function toggleCategory(catId) {
+      expandedCategoryId = expandedCategoryId === catId ? null : catId;
+      renderServices();
+    }
+
+    function renderServices() {
+      const container = document.getElementById("services-container");
+      const query = document.getElementById("service-search").value.trim().toLowerCase();
+
+      const filteredCategories = appData.categories
+        .map(cat => {
+          if (!query) return cat;
+          const catMatches = cat.title.toLowerCase().includes(query) || cat.subtitle.toLowerCase().includes(query);
+          const matchingSubs = cat.subServices.filter(sub =>
+            sub.name.toLowerCase().includes(query) || (sub.tag && sub.tag.toLowerCase().includes(query))
+          );
+          if (catMatches) return cat;
+          if (matchingSubs.length > 0) return { ...cat, subServices: matchingSubs };
+          return null;
+        })
+        .filter(Boolean);
+
+      if (filteredCategories.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center service-card-shadow border border-slate-100">
+            <p class="text-sm font-bold text-slate-700">No matching services found</p>
+            <p class="text-xs text-slate-400 mt-1">Try searching another keyword</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filteredCategories.map(cat => {
+        const style = COLOR_STYLES[cat.color] || COLOR_STYLES.blue;
+        const isOpen = query ? true : expandedCategoryId === cat.id;
+
+        const subGridsHtml = cat.subServices.length > 0
+          ? `<div class="grid grid-cols-2 gap-2.5 pt-3 mt-3 border-t border-slate-100">
+              ${cat.subServices.map(sub => `
+                <div class="bg-slate-50/90 hover:bg-white rounded-xl p-3 border border-slate-200/70 sub-grid-shadow flex flex-col justify-between transition group">
+                  <div>
+                    <div class="flex items-start justify-between gap-1">
+                      <h4 class="text-xs font-bold text-slate-800 leading-snug">${sub.name}</h4>
+                    </div>
+                    ${sub.tag ? `<span class="inline-block mt-1 text-[10px] font-medium text-slate-500 bg-white px-2 py-0.5 rounded-md border border-slate-200/60">${sub.tag}</span>` : ""}
+                  </div>
+                  <button 
+                    onclick="openApplyModal('${escapeHtml(cat.title)}', '${escapeHtml(sub.name)}')"
+                    class="mt-3 w-full py-1.5 px-2.5 rounded-lg bg-white group-hover:bg-indigo-600 text-indigo-600 group-hover:text-white border border-indigo-200 group-hover:border-indigo-600 text-[11px] font-bold flex items-center justify-center gap-1 transition cursor-pointer"
+                  >
+                    <span>Apply</span>
+                    <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+                  </button>
+                </div>
+              `).join("")}
+            </div>`
+          : `<p class="text-xs text-slate-400 pt-3 mt-3 border-t border-slate-100">No sub-services added yet.</p>`;
+
+        return `
+          <div class="bg-white rounded-2xl p-4 service-card-shadow border border-slate-100 transition-all duration-200">
+            <!-- Main Category Header Row -->
+            <button 
+              type="button"
+              onclick="toggleCategory('${cat.id}')"
+              class="w-full flex items-center justify-between text-left gap-3 cursor-pointer"
+            >
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-12 h-12 rounded-2xl ${style.bg} ${style.text} border ${style.border} flex items-center justify-center shrink-0">
+                  <i data-lucide="${cat.icon || 'layers'}" class="w-6 h-6"></i>
+                </div>
+                <div class="min-w-0">
+                  <h2 class="text-[15px] font-extrabold text-slate-900 truncate">${cat.title}</h2>
+                  <p class="text-xs text-slate-500 truncate mt-0.5">${cat.subtitle}</p>
+                </div>
+              </div>
+              <div class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-500 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 bg-indigo-50 text-indigo-600' : ''}">
+                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+              </div>
+            </button>
+
+            <!-- Expandable Sub-Grids -->
+            <div class="accordion-content ${isOpen ? 'open' : ''}">
+              <div class="accordion-inner">
+                ${subGridsHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    // ====================================================================
+    // CUSTOMER APPLY MODAL & WHATSAPP REDIRECT
+    // ====================================================================
+    function openApplyModal(categoryTitle, subServiceName) {
+      selectedOrder = { categoryTitle, subServiceName };
+      document.getElementById("modal-category-badge").textContent = categoryTitle;
+      document.getElementById("modal-subservice-title").textContent = subServiceName;
+      document.getElementById("apply-modal").classList.remove("hidden");
+      document.getElementById("apply-modal").classList.add("flex");
+      lucide.createIcons();
+      setTimeout(() => document.getElementById("customer-name").focus(), 100);
+    }
+
+    function closeApplyModal() {
+      document.getElementById("apply-modal").classList.add("hidden");
+      document.getElementById("apply-modal").classList.remove("flex");
+    }
+
+    function submitWhatsAppOrder(e) {
+      e.preventDefault();
+      const customerName = document.getElementById("customer-name").value.trim();
+      const customerPhone = document.getElementById("customer-phone").value.trim();
+
+      if (!customerName || !customerPhone) return;
+
+      const cleanWhatsApp = appData.whatsappNumber.replace(/[^0-9]/g, "");
+      const message =
+        `Hello *${appData.brandName}*,\n` +
+        `I would like to apply for a service:\n\n` +
+        `• *Category:* ${selectedOrder.categoryTitle}\n` +
+        `• *Service:* ${selectedOrder.subServiceName}\n` +
+        `• *Customer Name:* ${customerName}\n` +
+        `• *Mobile Number:* ${customerPhone}\n\n` +
+        `Please guide me with the required documents.`;
+
+      const whatsappUrl = `https://wa.me/${cleanWhatsApp}?text=${encodeURIComponent(message)}`;
+      closeApplyModal();
+      window.open(whatsappUrl, "_blank");
+    }
+
+    // ====================================================================
+    // ADMIN PANEL FUNCTIONS (ADD / REMOVE SERVICES & SUB-GRIDS)
+    // ====================================================================
+    function populateAdminDashboard() {
+      document.getElementById("admin-brand-name").value = appData.brandName;
+      document.getElementById("admin-whatsapp").value = appData.whatsappNumber;
+      document.getElementById("admin-tagline").value = appData.tagline;
+      document.getElementById("admin-logo-url").value = appData.logoUrl || "";
+      document.getElementById("admin-new-pin").value = appData.adminPin;
+
+      const list = document.getElementById("admin-services-list");
+      list.innerHTML = appData.categories.map(cat => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-900">${cat.title}</h4>
+              <p class="text-[11px] text-slate-500">${cat.subtitle}</p>
+            </div>
+            <button onclick="deleteCategory('${cat.id}')" class="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+              <span>Remove</span>
+            </button>
+          </div>
+
+          <!-- Existing Sub-Services -->
+          <div class="space-y-1.5">
+            ${cat.subServices.map(sub => `
+              <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/60 text-xs">
+                <div>
+                  <span class="font-bold text-slate-800">${sub.name}</span>
+                  ${sub.tag ? `<span class="text-slate-400 ml-1.5">(${sub.tag})</span>` : ""}
+                </div>
+                <button onclick="deleteSubService('${cat.id}', '${sub.id}')" class="text-rose-500 hover:text-rose-700 font-bold px-2 py-0.5 cursor-pointer">
+                  ✕
+                </button>
+              </div>
+            `).join("")}
+          </div>
+
+          <!-- Add Sub-Service Form -->
+          <div class="flex flex-col sm:flex-row gap-2 pt-1">
+            <input type="text" id="sub-name-${cat.id}" placeholder="New sub-service (e.g., E-KYC)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+            <input type="text" id="sub-tag-${cat.id}" placeholder="Tag (optional)" class="sm:w-32 px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+            <button onclick="addSubService('${cat.id}')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">
+              + Add
+            </button>
+          </div>
+        </div>
+      `).join("");
+
+      lucide.createIcons();
+    }
+
+    function saveBrandSettings() {
+      appData.brandName = document.getElementById("admin-brand-name").value.trim() || "Digital Studio";
+      appData.whatsappNumber = document.getElementById("admin-whatsapp").value.trim() || "919876543210";
+      appData.tagline = document.getElementById("admin-tagline").value.trim();
+      appData.logoUrl = document.getElementById("admin-logo-url").value.trim();
+      const newPin = document.getElementById("admin-new-pin").value.trim();
+      if (newPin.length >= 4) appData.adminPin = newPin;
+
+      saveAppData();
+      alert("Brand & WhatsApp settings saved!");
+    }
+
+    function addMainCategory() {
+      const title = document.getElementById("new-cat-title").value.trim();
+      const subtitle = document.getElementById("new-cat-subtitle").value.trim() || "Click to view available services";
+      const color = document.getElementById("new-cat-color").value;
+      const icon = document.getElementById("new-cat-icon").value;
+
+      if (!title) {
+        alert("Please enter a Service Title");
+        return;
+      }
+
+      const newCat = {
+        id: "cat-" + Date.now(),
+        title,
+        subtitle,
+        color,
+        icon,
+        subServices: []
+      };
+
+      appData.categories.push(newCat);
+      expandedCategoryId = newCat.id;
+      document.getElementById("new-cat-title").value = "";
+      document.getElementById("new-cat-subtitle").value = "";
+      saveAppData();
+      populateAdminDashboard();
+    }
+
+    function deleteCategory(catId) {
+      if (!confirm("Remove this entire service category?")) return;
+      appData.categories = appData.categories.filter(c => c.id !== catId);
+      saveAppData();
+      populateAdminDashboard();
+    }
+
+    function addSubService(catId) {
+      const nameInput = document.getElementById(`sub-name-${catId}`);
+      const tagInput = document.getElementById(`sub-tag-${catId}`);
+      const name = nameInput.value.trim();
+      const tag = tagInput.value.trim();
+
+      if (!name) return;
+
+      const cat = appData.categories.find(c => c.id === catId);
+      if (cat) {
+        cat.subServices.push({
+          id: "sub-" + Date.now(),
+          name,
+          tag
+        });
+        saveAppData();
+        populateAdminDashboard();
+      }
+    }
+
+    function deleteSubService(catId, subId) {
+      const cat = appData.categories.find(c => c.id === catId);
+      if (cat) {
+        cat.subServices = cat.subServices.filter(s => s.id !== subId);
+        saveAppData();
+        populateAdminDashboard();
+      }
+    }
+
+    function resetToDefaultData() {
+      if (!confirm("Reset all services back to default?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      appData = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      saveAppData();
+      populateAdminDashboard();
+    }
+
+    function copyConfigToClipboard() {
+      const code = `const DEFAULT_CONFIG = ${JSON.stringify(appData, null, 2)};`;
+      navigator.clipboard.writeText(code).then(() => {
+        alert("Config copied! Paste it into index.html on GitHub to make it permanent for all visitors.");
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+
+    // Initialize App
+    window.addEventListener("hashchange", checkAdminRoute);
+    renderHeader();
+    renderServices();
+    checkAdminRoute();
+  </script>
+</body>
+</html>
